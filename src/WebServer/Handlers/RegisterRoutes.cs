@@ -238,6 +238,15 @@ public static class RegisterRoutes
             .RequireAuthorization(AuthorizationPolicies.ADMIN)
             .WithName("Set all authorized event people as paid");
 
+        // Utilitats (advancedadmin o superior)
+        app.MapPost("/api/utilities/pay-free-authorized-events", Events.PayFreeAuthorizedEvents)
+            .RequireAuthorization(AuthorizationPolicies.ADVANCED_ADMIN)
+            .WithName("Pay authorized people in free walking and transport events");
+
+        app.MapGet("/api/utilities/pay-free-authorized-events/preview", Events.PreviewPayFreeAuthorizedEvents)
+            .RequireAuthorization(AuthorizationPolicies.ADVANCED_ADMIN)
+            .WithName("Preview paying authorized people in free walking and transport events");
+
         app.MapGet("/api/events/{eventCode}/summary", Events.ListEventSummary)
             .RequireAuthorization(AuthorizationPolicies.READER)
             .WithName("List event summary");
