@@ -24,8 +24,9 @@ public record PayFreeAuthorizedEventsVm(
 /// marca com a pagats els alumnes pendents que tenen l'autorització corresponent. És el mateix criteri que el botó
 /// de marcar autoritzats com a pagats de cada esdeveniment, però de cop: es carrega tot amb poques consultes i es
 /// desa en una sola transacció (o queda tot fet o no queda res). Retorna el detall per poder-ne descarregar el resum.
+/// Amb DryRun només calcula què es faria (previsualització), sense canviar res.
 /// </summary>
-public record PayFreeAuthorizedEventsCommand : IRequest<Response<PayFreeAuthorizedEventsVm>>;
+public record PayFreeAuthorizedEventsCommand(bool DryRun) : IRequest<Response<PayFreeAuthorizedEventsVm>>;
 
 public class PayFreeAuthorizedEventsCommandHandler : IRequestHandler<PayFreeAuthorizedEventsCommand, Response<PayFreeAuthorizedEventsVm>>
 {
@@ -102,7 +103,8 @@ public class PayFreeAuthorizedEventsCommandHandler : IRequestHandler<PayFreeAuth
             toPay.AddRange(authorizedAndNotPaid);
         }
 
-        if (toPay.Count > 0)
+        // A la previsualització no es toca res: ni les entitats carregades ni la bbdd.
+        if (toPay.Count > 0 && !request.DryRun)
         {
             foreach (var ep in toPay)
             {
