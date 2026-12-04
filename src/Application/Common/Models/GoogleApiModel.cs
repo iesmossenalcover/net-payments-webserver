@@ -18,3 +18,6 @@ public class GoogleApiResult<T>
         Data = data,
     };
 }
+
+/// <summary>Un grup de Google Workspace (correu i nom).</summary>
+public record GoogleGroup(string Email, string Name);

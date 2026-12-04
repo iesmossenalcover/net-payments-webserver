@@ -12,6 +12,8 @@ public interface IGoogleAdminApi
     public Task<GoogleApiResult<bool>> SetUserStatus(string email, bool active);
     public Task<GoogleApiResult<IEnumerable<string>>> GetAllUsers(string ouPath);
     public Task<GoogleApiResult<bool>> AddUserToGroup(string email, string group);
+    /// <summary>Grups dels quals el correu és membre directe (no els heretats a través d'un altre grup).</summary>
+    public Task<GoogleApiResult<IEnumerable<GoogleGroup>>> GetUserDirectGroups(string email, CancellationToken ct);
     public Task<GoogleApiResult<int>> ClearGroupMembers(string group);
     public Task<GoogleApiResult<bool>> RemoveUserFromGroup(string email, string group);
     public Task<GoogleApiResult<bool>> CreateUser(

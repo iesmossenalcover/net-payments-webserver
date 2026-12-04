@@ -67,6 +67,11 @@ public static class RegisterRoutes
             .WithName("Update ou person")
             .RequireAuthorization(AuthorizationPolicies.ADMIN);
 
+        // Copia a un correu els grups directes d'un altre (dryRun = previsualització).
+        app.MapPost("/api/googleworkspace/groups/copy", GoogleWorkspace.CopyUserGroups)
+            .WithName("Copy user groups")
+            .RequireAuthorization(AuthorizationPolicies.SUPER_USER);
+
         app.MapPost("/api/googleworkspace/events/{id}/sync", GoogleWorkspace.SyncEventToCalendar)
             .WithName("Sync event with calendar")
             .RequireAuthorization(AuthorizationPolicies.ADVANCED_ADMIN);
