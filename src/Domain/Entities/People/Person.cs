@@ -12,7 +12,7 @@ public class Person : Entity
     public string? SchoolAlert { get; set; }
 
     public bool IsStudent => AcademicRecordNumber.HasValue;
-    public string FormalFullName => $"{Surname1} {Surname2}, {Name}".Trim();
+    public string FormalFullName => $"{LastName}, {Name}".Trim();
     public string FullName => $"{Name} {Surname1} {Surname2}".Trim();
     public string LastName => $"{Surname1} {Surname2}".Trim();
 }
