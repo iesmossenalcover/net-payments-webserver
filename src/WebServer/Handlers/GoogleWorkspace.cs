@@ -12,6 +12,11 @@ public class GoogleWorkspace
         return await m.Send(new SyncPersonToGoogleWorkspaceCommand(id));
     }
 
+    public async static Task<Response<CopyUserGroupsWorkspaceVm?>> CopyUserGroups(IMediator m, CopyUserGroupsWorkspaceCommand cmd)
+    {
+        return await m.Send(cmd);
+    }
+
     public async static Task<Response<SetPasswordGoogleWorkspaceCommandVm>> UpdatePasswordGoogleWorkspace(long id, IMediator m)
     {
         return await m.Send(new SetPasswordGoogleWorkspaceCommand(id));

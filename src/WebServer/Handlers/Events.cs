@@ -72,6 +72,16 @@ public class Events
         return await mediator.Send(new SetEventPeoplePaidCommand(eventCode));
     }
 
+    public static async Task<Response<PayFreeAuthorizedEventsVm>> PayFreeAuthorizedEvents(IMediator mediator)
+    {
+        return await mediator.Send(new PayFreeAuthorizedEventsCommand(false));
+    }
+
+    public static async Task<Response<PayFreeAuthorizedEventsVm>> PreviewPayFreeAuthorizedEvents(IMediator mediator)
+    {
+        return await mediator.Send(new PayFreeAuthorizedEventsCommand(true));
+    }
+
     public static async Task<Response<ListEventSummaryVm>> ListEventSummary(IMediator mediator, string eventCode)
     {
         return await mediator.Send(new ListEventSummaryQuery(eventCode));

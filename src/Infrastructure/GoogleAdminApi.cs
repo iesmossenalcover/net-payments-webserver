@@ -479,6 +479,42 @@ public class GoogleAdminApi : IGoogleAdminApi
         }
     }
 
+    public async Task<GoogleApiResult<IEnumerable<GoogleGroup>>> GetUserDirectGroups(string email, CancellationToken ct)
+    {
+        try
+        {
+            DirectoryService service = _directoryService.Value;
+            var groups = new List<GoogleGroup>();
+            string? pageToken = null;
+            do
+            {
+                // Groups.List amb userKey només retorna els grups on el correu és membre directe.
+                GroupsResource.ListRequest request = service.Groups.List();
+                request.UserKey = email;
+                request.MaxResults = 200;
+                request.PageToken = pageToken;
+                Groups page = await request.ExecuteAsync(ct);
+                if (page.GroupsValue != null)
+                {
+                    groups.AddRange(page.GroupsValue.Select(g => new GoogleGroup(g.Email, g.Name ?? g.Email)));
+                }
+                pageToken = page.NextPageToken;
+            } while (!string.IsNullOrEmpty(pageToken));
+
+            return GoogleApiResult<IEnumerable<GoogleGroup>>.Ok(groups.OrderBy(g => g.Email).ToList());
+        }
+        catch (GoogleApiException apiEx)
+        {
+            _logger.LogError(apiEx, "GetUserDirectGroups: error llistant els grups de {Email}", email);
+            return GoogleApiResult<IEnumerable<GoogleGroup>>.Fail(apiEx.Error?.Message ?? apiEx.Message);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "GetUserDirectGroups: error llistant els grups de {Email}", email);
+            return GoogleApiResult<IEnumerable<GoogleGroup>>.Fail(e.Message);
+        }
+    }
+
     public async Task<GoogleApiResult<bool>> RemoveUserFromGroup(string email, string group)
     {
         try

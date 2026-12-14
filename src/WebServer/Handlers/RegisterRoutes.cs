@@ -67,6 +67,11 @@ public static class RegisterRoutes
             .WithName("Update ou person")
             .RequireAuthorization(AuthorizationPolicies.ADMIN);
 
+        // Copia a un correu els grups directes d'un altre (dryRun = previsualització).
+        app.MapPost("/api/googleworkspace/groups/copy", GoogleWorkspace.CopyUserGroups)
+            .WithName("Copy user groups")
+            .RequireAuthorization(AuthorizationPolicies.SUPER_USER);
+
         app.MapPost("/api/googleworkspace/events/{id}/sync", GoogleWorkspace.SyncEventToCalendar)
             .WithName("Sync event with calendar")
             .RequireAuthorization(AuthorizationPolicies.ADVANCED_ADMIN);
@@ -297,6 +302,15 @@ public static class RegisterRoutes
         app.MapPost("/api/events/{eventCode}/payments", Events.SetEventPeoplePaid)
             .RequireAuthorization(AuthorizationPolicies.ADMIN)
             .WithName("Set all authorized event people as paid");
+
+        // Utilitats (advancedadmin o superior)
+        app.MapPost("/api/utilities/pay-free-authorized-events", Events.PayFreeAuthorizedEvents)
+            .RequireAuthorization(AuthorizationPolicies.ADVANCED_ADMIN)
+            .WithName("Pay authorized people in free walking and transport events");
+
+        app.MapGet("/api/utilities/pay-free-authorized-events/preview", Events.PreviewPayFreeAuthorizedEvents)
+            .RequireAuthorization(AuthorizationPolicies.ADVANCED_ADMIN)
+            .WithName("Preview paying authorized people in free walking and transport events");
 
         app.MapGet("/api/events/{eventCode}/summary", Events.ListEventSummary)
             .RequireAuthorization(AuthorizationPolicies.READER)

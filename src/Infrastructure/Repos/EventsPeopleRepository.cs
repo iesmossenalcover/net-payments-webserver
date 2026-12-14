@@ -29,6 +29,17 @@ public class EventsPeopleRepository : Repository<EventPerson>, Domain.Services.I
             .ToListAsync(ct);
     }
 
+    public async Task<IEnumerable<EventPerson>> GetAllWithRelationsByEventIdsAsync(IEnumerable<long> eventIds, CancellationToken ct)
+    {
+        var ids = eventIds.Distinct().ToList();
+        return await _dbSet
+            .Where(x => ids.Contains(x.EventId))
+            .Include(x => x.Person)
+            .Include(x => x.Event)
+            .Include(x => x.PaidOrder)
+            .ToListAsync(ct);
+    }
+
     public async Task<IEnumerable<EventPerson>> GetAllByEventIdAsync(long eventId, CancellationToken ct)
     {
         return await _dbSet.Where(x => x.EventId == eventId).ToListAsync(ct);
