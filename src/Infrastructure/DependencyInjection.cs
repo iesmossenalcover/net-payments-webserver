@@ -29,6 +29,7 @@ namespace Infrastructure
             services.AddScoped<Domain.Services.IPeopleRepository, Repos.PeopleRepository>();
             services.AddScoped<Domain.Services.IPersonGroupCourseRepository, Repos.PeopleGroupCourseRepository>();
             services.AddScoped<Domain.Services.IGroupsRepository, Repos.GroupsRepository>();
+            services.AddScoped<Domain.Services.IGroupTypesRepository, Repos.GroupTypesRepository>();
             services.AddScoped<Domain.Services.IEventsRespository, Repos.EventsRepository>();
             services.AddScoped<Domain.Services.IEventsPeopleRespository, EventsPeopleRepository>();
             services.AddScoped<Domain.Services.IEventPersonOrderRepository, Repos.EventPersonOrderRepository>();

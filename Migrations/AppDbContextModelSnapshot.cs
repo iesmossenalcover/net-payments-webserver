@@ -618,6 +618,9 @@ namespace netpaymentswebserver.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<long?>("GroupTypeId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -628,12 +631,41 @@ namespace netpaymentswebserver.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GroupTypeId");
+
                     b.HasIndex("Name")
                         .IsUnique();
 
                     b.HasIndex("ParentId");
 
                     b.ToTable("group", "main");
+                });
+
+            modelBuilder.Entity("Domain.Entities.People.GroupType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("group_type", "main");
                 });
 
             modelBuilder.Entity("Domain.Entities.People.Person", b =>
@@ -916,9 +948,16 @@ namespace netpaymentswebserver.Migrations
 
             modelBuilder.Entity("Domain.Entities.People.Group", b =>
                 {
+                    b.HasOne("Domain.Entities.People.GroupType", "GroupType")
+                        .WithMany()
+                        .HasForeignKey("GroupTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Domain.Entities.People.Group", "Parent")
                         .WithMany()
                         .HasForeignKey("ParentId");
+
+                    b.Navigation("GroupType");
 
                     b.Navigation("Parent");
                 });

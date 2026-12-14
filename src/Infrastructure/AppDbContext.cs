@@ -23,6 +23,7 @@ namespace Infrastructure
 
         public DbSet<Domain.Entities.People.Person> People { get; set; } = default!;
         public DbSet<Domain.Entities.People.Group> Groups { get; set; } = default!;
+        public DbSet<Domain.Entities.People.GroupType> GroupTypes { get; set; } = default!;
         public DbSet<Domain.Entities.People.Course> Courses { get; set; } = default!;
         public DbSet<Domain.Entities.People.PersonGroupCourse> PersonGroupCourses { get; set; } = default!;
 
@@ -109,6 +110,17 @@ namespace Infrastructure
                 .HasIndex(x => x.Name).IsUnique();
             modelBuilder.Entity<Domain.Entities.People.Group>()
                 .Property(x => x.Name).HasMaxLength(50);
+            // No es pot eliminar un tipus mentre tingui grups (es valida abans a DeleteGroupTypeCommand).
+            modelBuilder.Entity<Domain.Entities.People.Group>()
+                .HasOne(x => x.GroupType).WithMany().HasForeignKey(x => x.GroupTypeId).OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Domain.Entities.People.GroupType>(b =>
+            {
+                b.ToTable("group_type", "main");
+                b.Property(x => x.Id).ValueGeneratedOnAdd();
+                b.Property(x => x.Name).HasMaxLength(50);
+                b.HasIndex(x => x.Name).IsUnique();
+            });
 
             modelBuilder.Entity<Domain.Entities.People.Course>()
                 .ToTable("course", "main")

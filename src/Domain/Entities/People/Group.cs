@@ -10,4 +10,8 @@ public class Group : Entity
 
     public long? ParentId { get; set; }
     public Group? Parent { get; set; }
+
+    // Tipus del grup (opcional): un grup només en pot tenir un.
+    public long? GroupTypeId { get; set; }
+    public GroupType? GroupType { get; set; }
 }

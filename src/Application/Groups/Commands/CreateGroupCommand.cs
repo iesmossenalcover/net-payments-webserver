@@ -11,21 +11,32 @@ public record CreateGroupCommand : IRequest<Response<long?>>
 {
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-
+    // Tipus del grup (opcional).
+    public long? GroupTypeId { get; set; }
 }
 
 // Validator
 public class CreateGroupCommandValidator : AbstractValidator<CreateGroupCommand>
 {
     private readonly IGroupsRepository _groupsRepository;
+    private readonly IGroupTypesRepository _groupTypesRepository;
 
-    public CreateGroupCommandValidator(IGroupsRepository groupsRepository)
+    public CreateGroupCommandValidator(IGroupsRepository groupsRepository, IGroupTypesRepository groupTypesRepository)
     {
         _groupsRepository = groupsRepository;
+        _groupTypesRepository = groupTypesRepository;
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("S'ha d'indicar un nom pe grup.")
             .MustAsync(CheckUniqueNameAsync).WithMessage("Ja existeix un grup amb aquest nom");
+
+        RuleFor(x => x.GroupTypeId)
+            .MustAsync(CheckGroupTypeExistsAsync).WithMessage("El tipus de grup no existeix.");
+    }
+
+    private async Task<bool> CheckGroupTypeExistsAsync(long? groupTypeId, CancellationToken ct)
+    {
+        return !groupTypeId.HasValue || await _groupTypesRepository.GetByIdAsync(groupTypeId.Value, ct) != null;
     }
 
     private async Task<bool> CheckUniqueNameAsync(CreateGroupCommand cmd, string name, CancellationToken ct)
@@ -55,6 +66,7 @@ public class CreateGroupCommandHandler : IRequestHandler<CreateGroupCommand, Res
         {
             Name = request.Name,
             Description = request.Description,
+            GroupTypeId = request.GroupTypeId,
             Created = DateTimeOffset.UtcNow
         };
 

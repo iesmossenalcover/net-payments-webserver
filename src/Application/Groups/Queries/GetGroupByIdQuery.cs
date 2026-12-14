@@ -10,6 +10,7 @@ public record GroupVm
     public long id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
+    public long? GroupTypeId { get; set; }
 }
 
 #endregion
@@ -41,6 +42,7 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Respo
         GroupVm.id = group.Id;
         GroupVm.Name = group.Name;
         GroupVm.Description = group.Description ?? "";
+        GroupVm.GroupTypeId = group.GroupTypeId;
 
         return Response<GroupVm>.Ok(GroupVm);
     }

@@ -21,10 +21,12 @@ public record UpdateGroupCommand : CreateGroupCommand, IRequest<Response<long?>>
 public class UpdateGroupCommandValidator : AbstractValidator<UpdateGroupCommand>
 {
     private readonly IGroupsRepository _groupRepository;
+    private readonly IGroupTypesRepository _groupTypesRepository;
 
-    public UpdateGroupCommandValidator(IGroupsRepository groupRepository)
+    public UpdateGroupCommandValidator(IGroupsRepository groupRepository, IGroupTypesRepository groupTypesRepository)
     {
         _groupRepository = groupRepository;
+        _groupTypesRepository = groupTypesRepository;
 
         RuleFor(x => x.Id)
             .NotEmpty()
@@ -33,6 +35,14 @@ public class UpdateGroupCommandValidator : AbstractValidator<UpdateGroupCommand>
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("S'ha d'indicar un nom pe grup.")
             .MustAsync(CheckUniqueNameAsync).WithMessage("Ja existeix un grup amb aquest nom");
+
+        RuleFor(x => x.GroupTypeId)
+            .MustAsync(CheckGroupTypeExistsAsync).WithMessage("El tipus de grup no existeix.");
+    }
+
+    private async Task<bool> CheckGroupTypeExistsAsync(long? groupTypeId, CancellationToken ct)
+    {
+        return !groupTypeId.HasValue || await _groupTypesRepository.GetByIdAsync(groupTypeId.Value, ct) != null;
     }
 
     private async Task<bool> CheckUniqueNameAsync(UpdateGroupCommand cmd, string name, CancellationToken ct)
@@ -64,6 +74,7 @@ public class UpdateGroupCommandHandler : IRequestHandler<UpdateGroupCommand, Res
 
         g.Name = request.Name;
         g.Description = request.Description;
+        g.GroupTypeId = request.GroupTypeId;
 
         await _groupsRepo.UpdateAsync(g, CancellationToken.None);
 

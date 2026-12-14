@@ -5,7 +5,7 @@ using MediatR;
 namespace Application.Groups.Queries;
 
 # region ViewModels
-public record GroupRowVm(long Id, string Name, string? Description);
+public record GroupRowVm(long Id, string Name, string? Description, long? GroupTypeId, string? GroupTypeName);
 public record ListGroupsVm(IEnumerable<GroupRowVm> Groups);
 #endregion
 
@@ -25,7 +25,7 @@ public class ListGroupsQueryHandler : IRequestHandler<ListGroupsQuery, IEnumerab
 
     public async Task<IEnumerable<GroupRowVm>> Handle(ListGroupsQuery request, CancellationToken ct)
     {
-        IEnumerable<Group> groups =  await _groupsRepository.GetAllAsync(ct);
+        IEnumerable<Group> groups = await _groupsRepository.GetAllWithTypeAsync(ct);
         return groups.Select(x => ToGroupRowVm(x)).OrderBy(x => x.Name);
     }
 
@@ -34,7 +34,9 @@ public class ListGroupsQueryHandler : IRequestHandler<ListGroupsQuery, IEnumerab
         return new GroupRowVm(
            g.Id,
            g.Name,
-           g.Description
+           g.Description,
+           g.GroupTypeId,
+           g.GroupType?.Name
         );
     }
 

@@ -250,6 +250,31 @@ public static class RegisterRoutes
             .RequireAuthorization(AuthorizationPolicies.SUPER_USER)
             .WithName("Delete group");
 
+        // Group types
+        app.MapGet("/api/group-types/selector", GroupTypes.GetGroupTypesSelector)
+            .RequireAuthorization(AuthorizationPolicies.ADMIN)
+            .WithName("Get group types selector");
+
+        app.MapGet("/api/group-types", GroupTypes.ListGroupTypes)
+            .RequireAuthorization(AuthorizationPolicies.ADMIN)
+            .WithName("List group types");
+
+        app.MapGet("/api/group-types/{id}", GroupTypes.GetGroupType)
+            .RequireAuthorization(AuthorizationPolicies.ADMIN)
+            .WithName("Get group type by id");
+
+        app.MapPost("/api/group-types", GroupTypes.CreateGroupType)
+            .RequireAuthorization(AuthorizationPolicies.SUPER_USER)
+            .WithName("Create group type");
+
+        app.MapPut("/api/group-types/{id}", GroupTypes.UpdateGroupType)
+            .RequireAuthorization(AuthorizationPolicies.SUPER_USER)
+            .WithName("Update group type");
+
+        app.MapDelete("/api/group-types/{id}", GroupTypes.DeleteGroupType)
+            .RequireAuthorization(AuthorizationPolicies.SUPER_USER)
+            .WithName("Delete group type");
+
         // Events
         app.MapGet("/api/events", Events.ListCourseEvents)
             .RequireAuthorization(AuthorizationPolicies.ADMIN)
